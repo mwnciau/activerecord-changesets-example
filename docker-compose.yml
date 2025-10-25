@@ -1,0 +1,16 @@
+services:
+  rails:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ".:/var/source"
+      - "ruby-gems:/usr/local/bundle"
+    healthcheck:
+      test: curl --fail http://localhost:3000/up
+      start_interval: 2s
+      start_period: 30s
+
+volumes:
+  ruby-gems:
