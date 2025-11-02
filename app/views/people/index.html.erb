@@ -1,0 +1,31 @@
+<h2 class="lg">People</h2>
+
+<%= link_to "New Person", new_person_path %>
+
+<% if @people.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Title</th>
+        <th>Addresses</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @people.each do |person| %>
+        <tr>
+          <td><%= person.name %></td>
+          <td><%= person.title %></td>
+          <td><%= person.addresses.count %></td>
+          <td>
+            <%= link_to "Show", person_path(person) %>
+            <%= link_to "Edit", edit_person_path(person) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No people found. <%= link_to "Create one", new_person_path %></p>
+<% end %>

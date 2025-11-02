@@ -1,0 +1,20 @@
+<h2 class="lg"><%= @person.title %> <%= @person.name %></h2>
+
+<h3>Addresses:</h3>
+<% if @person.addresses.any? %>
+  <ul>
+    <% @person.addresses.each do |address| %>
+      <li>
+        <strong><%= address.kind %>:</strong>
+        <%= address.street %> <%= link_to "Edit street", edit_address_path(address) %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>No addresses available</p>
+<% end %>
+
+<div>
+  <%= link_to "Edit", edit_person_path(@person) %>
+  <%= link_to "Back to list", people_path %>
+</div>

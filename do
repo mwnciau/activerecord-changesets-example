@@ -21,8 +21,16 @@ if [ -z "$RUN_DOCKER_SERVICE" ]
     RUN_DOCKER_SERVICE="rails"
 fi
 
+export RUBY_VERSION=$(cat .ruby-version | sed -nE 's/.*\b([0-9]+\.[0-9]+\.[0-9]+)\b.*/\1/p')
 export HOST_UID=$(id -u)
 export HOST_GID=$(id -g)
+
+# MacOS has user and group IDs less than a 1000, which are not compatible with debian images
+if [ $HOST_UID -lt 1000 ] || [ $HOST_GID -lt 1000 ]
+  then
+    export HOST_UID=1000
+    export HOST_GID=1000
+fi
 
 if [ $# -eq 0 ] || [ $1 = "help" ]
   then
@@ -46,13 +54,20 @@ fi
 
 if [ $1 = "build" ] || [ $1 = "b" ]
   then
-    echo "Running command: $DOCKER_COMPOSE_COMMAND build ${@:2}"
-    $DOCKER_COMPOSE_COMMAND build ${@:2}
+    echo "Running command: $DOCKER_COMPOSE_COMMAND build --build-arg HOST_GID=$HOST_GID --build-arg HOST_UID=$HOST_UID  --build-arg RUBY_VERSION=$RUBY_VERSION  ${@:2}"
+    echo build --build-arg HOST_GID=$HOST_GID --build-arg HOST_UID=$HOST_UID  --build-arg RUBY_VERSION=$RUBY_VERSION ${@:2}
+    $DOCKER_COMPOSE_COMMAND build --build-arg HOST_GID=$HOST_GID --build-arg HOST_UID=$HOST_UID  --build-arg RUBY_VERSION=$RUBY_VERSION ${@:2}
     exit 0
 fi
 
 if [ $1 = "up" ] || [ $1 = "u" ]
   then
+    if ! $DOCKER_COMPOSE_COMMAND images -q | grep -q .; then
+      echo "Images not found. Building images first..."
+      ./do build
+      echo ""
+    fi
+
     echo "Running command: $DOCKER_COMPOSE_COMMAND up -d --remove-orphans ${@:2}"
     $DOCKER_COMPOSE_COMMAND up -d --remove-orphans ${@:2}
     exit 0

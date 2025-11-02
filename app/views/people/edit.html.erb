@@ -1,0 +1,54 @@
+<h2 class="lg">Edit person</h2>
+
+<%= form_with model: @person do |form| %>
+  <% if @person.errors.any? %>
+    <ul class="error_messages">
+      <% @person.errors.each do |error| %>
+        <% next if error.is_a?(ActiveRecord::Associations::NestedError) %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+
+  <%= form.label :name %>
+  <%= form.text_field :name %>
+
+  <%= form.label :title %>
+  <%= form.select :title, Person.title_options %>
+
+  <p>Addresses:</p>
+  <ul>
+    <%= form.fields_for :addresses do |addresses_form| %>
+      <li>
+        <% if addresses_form.object.errors.any? %>
+          <ul class="error_messages">
+            <% addresses_form.object.errors.each do |error| %>
+              <li><%= error.full_message %></li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <%= addresses_form.label :kind %>
+        <%= addresses_form.select :kind, Address.kind_options %>
+
+        <%= addresses_form.label :street %>
+        <%= addresses_form.text_field :street %>
+
+        <% if addresses_form.object.persisted? %>
+          <div>
+            <%= addresses_form.checkbox :_destroy %>
+            Delete?
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <button>Update</button>
+<% end %>
+
+<div>
+  <%= link_to "Show", person_path(@person) %>
+  <%= link_to "Back to list", people_path %>
+</div>
